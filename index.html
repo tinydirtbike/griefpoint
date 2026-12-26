@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>grief point</title>
+<style>
+*{box-sizing:border-box}
+:root{--blue:#113bca;--paper:#f8f6ee}
+body{margin:0;min-height:100vh;overflow-x:clip;background:var(--paper);color:#1a1916;font:14px "Helvetica Neue",Helvetica,Arial,sans-serif}
+::selection{background:#cdd4ff}
+button,a{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;text-underline-offset:3px;cursor:pointer}
+button:hover,a:hover{color:var(--blue)}
+:focus-visible{outline:1px dashed var(--blue);outline-offset:5px}
+
+/* the list: every direct child of main is a card that drifts and drags */
+main{position:relative;display:flex;flex-direction:column;gap:23px;max-width:640px;min-height:calc(100svh - 66px);margin:auto;padding:60px 20px}
+main>*{position:relative;flex:none;width:100%;cursor:grab;user-select:none;touch-action:pinch-zoom}
+main>:active{cursor:grabbing}
+h1{display:flex;align-items:center;width:max-content;margin:0 0 25px;font:20px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.03em}
+#orb{margin:-20px 0;border-radius:50%}
+#orb canvas{display:block;width:64px;height:64px}
+.art,.note{display:flex;align-items:center;justify-content:space-between}
+.note{min-height:38px}
+main p{display:none}
+main img{display:block;width:72px;height:66px;object-fit:contain;transform-origin:right center;transform:translateX(var(--slip,0px)) rotate(var(--tilt,0deg)) scale(var(--zoom,1))}
+main .caption{order:-1}
+.song .caption{display:none}
+.ink{mix-blend-mode:multiply}
+.cover img{filter:saturate(.78) contrast(1.14)}
+.loop img{image-rendering:pixelated}
+
+/* songs */
+.song{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:19px;letter-spacing:-.025em}
+.song .art{grid-area:1/2/3/3}
+.title{padding-top:6px;letter-spacing:-.025em;text-decoration:underline 1px}
+.song a{margin-left:16px;color:var(--blue);text-decoration:none}
+.song a,.transport,.play,.error,footer,dialog section{font-size:14px;letter-spacing:-.01em}
+.transport{display:flex;align-items:center;gap:8px;max-width:240px;padding-right:12px;color:var(--blue)}
+.play{min-width:36px;padding:8px 0}
+.seek{position:relative;flex:1;min-width:30px;height:26px}
+.seek:focus-within{outline:1px dotted}
+.seek>*{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.seek input{opacity:0;cursor:ew-resize}
+
+footer{display:flex;flex-wrap:wrap;gap:25px;max-width:1580px;margin:auto;padding:14px 4% 32px;color:var(--blue)}
+footer button{text-decoration:underline}
+footer a{margin-left:auto}
+
+dialog{width:min(800px,95vw);padding:24px;border:0;background:var(--paper);color:inherit}
+dialog::backdrop{background:#2229}
+dialog img{display:block;margin:auto;max-width:100%;max-height:73vh}
+dialog picture img{width:280px;image-rendering:pixelated}
+dialog p{margin:0;padding:8%;font-size:clamp(19px,3vw,30px);line-height:1.32;letter-spacing:-.015em}
+dialog section{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
+dialog button{padding:6px;color:var(--blue)}
+
+@media(max-width:760px){
+  main img{width:50px}
+  main .caption{font-size:13px}
+  footer{gap:12px;padding:15px 6% 32px}
+}
+@media(prefers-reduced-motion:no-preference){
+  main>:not(.held){transition:translate .45s linear,rotate .45s linear}
+  main img{transition:transform .85s ease-out}
+}
+@media(prefers-reduced-motion:reduce){#motion{display:none}}
+</style>
+
+<main>
+<h1>grief point<button id="orb" aria-label="Play a chord"><canvas></canvas></button></h1>
+
+<section class="song ink" aria-label="yr great">
+<button class="art"><img src="img/yr-great-small.webp" srcset="img/yr-great-small.webp 270w, img/yr-great.webp 1200w" sizes="72px" alt="Blue-tinted camcorder footage on a television, cover art for yr great"><span class="caption">yr great</span></button>
+<div><button class="title">yr great</button><a href="https://music.apple.com/us/album/yr-great/1865066078?i=1865066079" target="_blank" rel="noopener" aria-label="yr great on Apple Music">apple music</a></div>
+<div class="transport">
+<button class="play" aria-label="Play yr great">play</button>
+<div class="seek"><canvas width="300" height="80" data-peaks="rnttsxruqwzxzpjlpzwyustwuxskkljhloxvswvvtxusxvspuvuvusxvrqge" aria-hidden="true"></canvas><input type="range" min="0" max="1000" value="0" aria-label="Seek yr great"></div>
+<span class="time">2:37</span>
+</div>
+<div role="status" class="error"></div>
+<audio preload="none" src="audio/yr-great.mp3"></audio>
+</section>
+
+<section class="song" aria-label="k*ll myself">
+<button class="art cover"><img src="img/kill-myself-small.webp" srcset="img/kill-myself-small.webp 270w, img/kill-myself.webp 1008w" sizes="72px" alt="Tim McGraw, cover art for k*ll myself"><span class="caption">k*ll myself</span></button>
+<div><button class="title">k*ll myself</button></div>
+<div class="transport">
+<button class="play" aria-label="Play k*ll myself">play</button>
+<div class="seek"><canvas width="300" height="80" data-peaks="3333a8aaacd3osqbqupftossszpca58cdfgintsfozxjrsnpmyrea8b86000" aria-hidden="true"></canvas><input type="range" min="0" max="1000" value="0" aria-label="Seek k*ll myself"></div>
+<span class="time">3:07</span>
+</div>
+<div role="status" class="error"></div>
+<audio preload="none" src="audio/kill-myself.mp3"></audio>
+</section>
+
+<button class="art ink"><img src="img/pavement-melanoma-small.webp" srcset="img/pavement-melanoma-small.webp 270w, img/pavement-melanoma.webp 1200w" sizes="72px" alt="Three brain scans outlined in pink over a grainy black-and-white image"><span class="caption">pavement_melanoma.png</span></button>
+
+<button class="art loop"><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/girl-still.png"><img src="img/girl.gif" alt="Pixel figure with green hair"></picture><span class="caption">bouncing-animated-girl2.gif</span></button>
+
+<button class="note"><p>If you decide to be in the study, we will set up a schedule for your study visits. It is important that you come to all appointments at the scheduled time. <em>Your informant</em> should try to accompany you to every visit whenever possible, but if unable, must be available for interview via telephone.</p><span class="caption">readme.txt</span></button>
+</main>
+<footer><button id="motion">pause drift</button><button hidden id="reset">put it back</button><a href="https://www.instagram.com/griefpoint" target="_blank" rel="noopener">instagram</a></footer>
+<dialog aria-label="Viewer"><div></div><section><button aria-label="Previous">prev</button><span></span><button aria-label="Next">next</button><button>close</button></section></dialog>
+
+<script>
+const $=s=>document.querySelector(s)
+const random=(a,b)=>a+Math.random()*(b-a)
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
+const page=$('main'),viewer=$('dialog'),motion=$('#motion'),reset=$('#reset')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const still=()=>reduced.matches||page.classList.contains('paused')
+
+// paper grain
+const paper=document.createElement('canvas'),pen=paper.getContext('2d')
+paper.width=paper.height=180
+for(let i=0;i<32400;i++){
+  pen.globalAlpha=Math.random()*.055
+  pen.fillRect(i%180,Math.floor(i/180),1,1)
+}
+document.body.style.backgroundImage=`url(${paper.toDataURL()})`
+
+// drift
+const cards=[...page.children].map(el=>({el}))
+let last,elapsed,level,wear
+
+function turn(c){
+  c.bearing+=random(-1.15,1.15)
+  c.speed=random(.38,.95)
+  c.turn=random(14,43)
+  c.spin=random(-.036,.036)
+}
+function place(c,x,y){
+  // Keep each card on the page, even after it rotates.
+  const {el}=c,left=page.offsetLeft+el.offsetLeft
+  const pad=Math.ceil(Math.abs(Math.sin(c.angle*Math.PI/180))*el.offsetWidth/2)
+  c.x=clamp(x,5-left,document.documentElement.clientWidth-left-el.offsetWidth-5)
+  c.y=clamp(y,pad-el.offsetTop,page.clientHeight-el.offsetTop-el.offsetHeight-pad)
+  el.style.translate=c.x+'px '+c.y+'px'
+  el.style.rotate=c.angle+'deg'
+}
+function drift(c,dt){
+  if((c.turn-=dt)<=0)turn(c)
+  let vy=Math.sin(c.bearing)*c.speed*.8
+  for(const o of cards){ // cards nudge each other apart
+    const gap=c.el.offsetTop+c.y-o.el.offsetTop-o.y
+    if(o!==c&&Math.abs(gap)<71&&Math.abs(c.x-o.x)<240)vy+=Math.sign(gap)*(71-Math.abs(gap))*.045
+  }
+  c.angle=clamp(c.angle+c.spin*dt,-7,7)
+  if(Math.abs(c.angle)===7)c.spin*=-1
+  const x=c.x+Math.cos(c.bearing)*c.speed*dt,y=c.y+vy*dt
+  place(c,x,y)
+  if(c.x!==x)c.bearing=Math.PI-c.bearing
+  if(c.y!==y)c.bearing=-c.bearing
+}
+function tick(){
+  const now=performance.now()
+  let dt=Math.min(1800,(now-last)/1000)
+  last=now
+  if(still()||viewer.open||(elapsed+=dt)<2)return
+  if(elapsed>3)reset.hidden=false
+  const free=cards.filter(c=>!c.el.matches('.held,:active,:focus-visible,:has(:focus-visible)'))
+  for(;dt>0;dt-=2)for(const c of free)drift(c,Math.min(dt,2)) // catches up after a hidden tab
+}
+function start(){
+  last=performance.now()
+  elapsed=level=wear=0
+  for(const c of cards){
+    c.el.removeAttribute('style')
+    c.angle=0
+    c.bearing=random(0,Math.PI*2)
+    turn(c)
+    place(c,0,0)
+  }
+  reset.hidden=true
+}
+start()
+setInterval(tick,400)
+reset.onclick=start
+motion.onclick=()=>motion.textContent=page.classList.toggle('paused')?'resume drift':'pause drift'
+window.onresize=()=>cards.forEach(c=>place(c,c.x,c.y))
+
+// dragging: a dropped card shoves the others, and every drop wears the page a little more
+function settle(source,distance){
+  const force=clamp(distance/100,.3,1.5)
+  wear=Math.min(12,wear+force)
+  cards.forEach((c,i)=>{
+    const gap=Math.abs(c.el.offsetTop+c.y-source.el.offsetTop-source.y)
+    const amount=force*(c===source?1:Math.max(.12,1-gap/330)*.65)
+    const sign=i%2?1:-1,shift=c===source?0:amount*(7+wear*2)
+    c.angle=clamp(c.angle+sign*amount*(.65+wear*.17),-7,7)
+    place(c,c.x+sign*shift,c.y+(i%3?1:-1)*shift*.55)
+    const art=c.el.querySelector('img')
+    if(!art)return
+    const growth=Math.min(1,wear*.045+Math.abs(c.angle)*.09)
+    const space=Math.max(0,c.el.offsetWidth-art.offsetWidth-(c.el.matches('.song')?245:196))
+    c.el.style.setProperty('--slip',-growth*space*(.35+i*.07)+'px')
+    c.el.style.setProperty('--zoom',1+growth*(innerWidth<600?.35:.85))
+    c.el.style.setProperty('--tilt',-c.angle*1.65+'deg')
+  })
+}
+for(const c of cards){
+  const {el}=c
+  let dragged=false
+  el.ondragstart=()=>false
+  el.addEventListener('click',e=>{ // a drag is not a click
+    if(dragged&&e.detail){e.preventDefault();e.stopImmediatePropagation()}
+    dragged=false
+  },true)
+  el.onpointerdown=e=>{
+    if(e.button||!e.isPrimary)return
+    dragged=false
+    if(e.target.closest('.transport'))return
+    const handle=e.target.closest('button,a')||el,{x,y}=c
+    handle.setPointerCapture(e.pointerId)
+    el.onpointermove=p=>{
+      const dx=p.clientX-e.clientX,dy=p.clientY-e.clientY
+      if(!p.isPrimary||!dragged&&Math.hypot(dx,dy)<6)return
+      if(!dragged){
+        dragged=true
+        el.classList.add('held')
+        el.style.zIndex=++level
+        reset.hidden=false
+      }
+      place(c,x+dx,y+dy)
+    }
+    handle.onlostpointercapture=()=>{
+      el.onpointermove=null
+      el.classList.remove('held')
+      if(dragged)settle(c,Math.hypot(c.x-x,c.y-y))
+    }
+  }
+}
+
+// the orb: four notes, four colors. Bass at the skin, melody at the core
+const COLORS=[[255,92,146],[255,132,120],[255,158,44],[255,214,50],[190,234,64],[74,220,126],[62,226,204],[70,196,255],[92,142,255],[140,108,255],[200,116,255],[255,122,214]] // one per note, in fifths
+const CHORD=[0,4,5,2] // root, third, seventh and ninth, in fifths
+const VOICING=[0,16,11,26] // the same four, in semitones above the bass
+const RINGS=[1,.7,.42,.08],WHITE=[255,255,255]
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
+const colorAt=n=>mix(COLORS[Math.floor(n)%12],COLORS[Math.floor(n+1)%12],n%1)
+const canvas=$('#orb canvas'),g=canvas.getContext('2d')
+let clock=0,struck=-1e9,frame=0,sound
+
+function oval(x,y,rx,ry,c,a){
+  g.fillStyle=`rgba(${c},${a})`
+  g.beginPath()
+  g.ellipse(x,y,rx,ry,0,0,7)
+  g.fill()
+}
+function orb(){
+  const size=canvas.width=canvas.height=64*Math.min(2,devicePixelRatio)
+  const age=(performance.now()-struck)/1000,lit=Math.exp(-2.5*age) // glows while the chord rings
+  const squash=still()?0:.12*Math.sin(age*18)*Math.exp(-6*age)
+  g.setTransform(size/84*(1+squash),0,0,size/84*(1-squash),size/2,size/2)
+  const colors=CHORD.map(n=>mix(colorAt(clock/2+n),WHITE,.06+.4*lit)),bass=colors[0] // two seconds a color
+  const lean=.6*Math.sin(clock*.75),ox=2.6*Math.cos(clock*1.3),oy=2.6*Math.sin(clock*1.6)
+  for(let k=10;k;k--)oval(0,0,25+k*(1.1+.5*lit),25+k*(1.1+.5*lit),bass,.018+.025*lit) // halo
+  for(let k=0;k<34;k++){ // body: each layer eases into the next color and swirls
+    const deep=k/34,t=1-deep,n=t<RINGS[2]?2:t<RINGS[1]?1:0
+    const a=clamp((t-RINGS[n+1])/(RINGS[n]-RINGS[n+1]),0,1),spin=lean+2.2*deep
+    const c=mix(colors[n+1],colors[n],a*a*(3-2*a)),depth=.86-.16*Math.max(0,1-Math.abs(t-.84)/.16)
+    oval((ox+5.5*Math.cos(spin))*deep,(oy+4.5*Math.sin(spin)+1.2)*deep,25*t,25*t,mix([26,18,43],c,depth),1)
+  }
+  for(let k=0;k<8;k++)oval(ox*.3,15.5+.55*k,17*(1-k*.1),6.75*(1-k*.1),mix(bass,WHITE,.35+.05*k),.044) // light at the foot
+  for(let k=0;k<10;k++)oval(-ox*.25,-12.5-.4*k-oy*.2,18.5*(1-k*.08),10*(1-k*.08),WHITE,.024) // and on top
+  for(let k=0;k<20;k++)oval(10.5-ox*.6,-11.5-oy*.6,.6+k*.27,.5+k*.2,WHITE,.05) // glint
+}
+function glow(now){
+  if(!still())clock+=Math.min(50,now-frame)/1000
+  if(!still()||now-struck<3000)orb()
+  frame=now
+  requestAnimationFrame(glow)
+}
+orb()
+requestAnimationFrame(glow)
+
+function chord(audio,fifth){ // the notes are the colors on show
+  const root=41+(fifth*7+7)%12,out=audio.createBiquadFilter()
+  out.frequency.value=1500
+  out.connect(audio.destination)
+  for(const step of VOICING)for(const detune of[-5,5]){
+    const at=audio.currentTime+.02+step*.004,note=audio.createOscillator(),level=audio.createGain()
+    note.type='triangle'
+    note.detune.value=detune
+    note.frequency.value=440*2**((root+step-69)/12)
+    level.gain.setValueAtTime(0,at)
+    level.gain.linearRampToValueAtTime(.09,at+.02)
+    level.gain.exponentialRampToValueAtTime(.0001,at+4)
+    note.connect(level).connect(out)
+    note.start(at)
+    note.stop(at+4)
+  }
+}
+$('#orb').onclick=()=>{
+  sound??=new AudioContext()
+  sound.resume()
+  chord(sound,Math.round(clock/2))
+  struck=performance.now()
+}
+
+// viewer
+const items=[...document.querySelectorAll('.art,.note')]
+const [prev,next,close]=viewer.querySelectorAll('button')
+let current
+function show(i){
+  current=(i+items.length)%items.length
+  const copy=items[current].firstElementChild.cloneNode(true)
+  if(copy.sizes)copy.sizes='800px' // swaps the thumbnail for the full picture
+  $('dialog div').replaceChildren(copy)
+  $('dialog span').textContent=items[current].querySelector('.caption').textContent
+  if(!viewer.open)viewer.showModal()
+}
+items.forEach((item,i)=>item.onclick=()=>show(i))
+prev.onclick=()=>show(current-1)
+next.onclick=()=>show(current+1)
+close.onclick=()=>viewer.close()
+viewer.onclick=e=>{if(e.target===viewer)viewer.close()}
+viewer.onclose=()=>$('dialog div').replaceChildren()
+viewer.onkeydown=e=>{
+  if(e.key==='ArrowLeft')prev.click()
+  if(e.key==='ArrowRight')next.click()
+}
+
+// songs
+const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+for(const song of document.querySelectorAll('.song')){
+  const [audio,play,bar,wave,error]=['audio','.play','input','canvas','.error'].map(s=>song.querySelector(s))
+  const name=song.ariaLabel,g=wave.getContext('2d')
+  const draw=()=>{
+    g.clearRect(0,0,300,80)
+    ;[...wave.dataset.peaks].forEach((p,i)=>{
+      const h=4+parseInt(p,36)*2
+      g.fillStyle=i/60<bar.value/1000?'#141414':'#2447c8'
+      g.fillRect(i*5,40-h/2,2,h)
+    })
+  }
+  const seek=()=>{if(audio.duration)audio.currentTime=audio.duration*bar.value/1000}
+  const fail=()=>error.textContent='Audio unavailable. Press play to retry.'
+  play.onclick=song.querySelector('.title').onclick=()=>{
+    if(!audio.paused)return audio.pause()
+    error.textContent=''
+    document.querySelectorAll('audio').forEach(a=>a.pause()) // one song at a time
+    if(audio.error)audio.load()
+    audio.play().catch(e=>{if(e.name!=='AbortError')fail()})
+  }
+  audio.onerror=fail
+  audio.onplay=audio.onpause=()=>{
+    play.textContent=audio.paused?'play':'pause'
+    play.ariaLabel=(audio.paused?'Play ':'Pause ')+name
+  }
+  audio.onloadedmetadata=seek // the bar may have been moved before the song loaded
+  bar.oninput=()=>{seek();draw()}
+  audio.ontimeupdate=()=>{
+    if(!audio.duration)return
+    bar.value=1000*audio.currentTime/audio.duration
+    bar.ariaValueText=stamp(audio.currentTime)+' of '+stamp(audio.duration)
+    song.querySelector('.time').textContent=stamp(audio.currentTime)
+    draw()
+  }
+  draw()
+}
+</script>
+</html>
