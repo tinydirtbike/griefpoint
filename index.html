@@ -70,8 +70,11 @@ dialog button{padding:6px;color:var(--blue)}
 
 @media(max-width:760px),(hover:none){
   body{
-    background-image:linear-gradient(to bottom,var(--paper) env(safe-area-inset-top),transparent calc(env(safe-area-inset-top) + 56px)),var(--grain);
-    background-repeat:no-repeat,repeat;
+    background-image:
+      linear-gradient(to bottom,var(--paper) env(safe-area-inset-top),transparent calc(env(safe-area-inset-top) + 56px)),
+      linear-gradient(to top,var(--paper) calc(env(safe-area-inset-bottom) + 12px),transparent calc(env(safe-area-inset-bottom) + 72px)),
+      var(--grain);
+    background-repeat:no-repeat,no-repeat,repeat;
   }
 }
 @media(max-width:760px){
