@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f6ee">
 <title>grief point</title>
 <meta name="description" content="grief point — songs, images, and notes.">
 <meta property="og:title" content="grief point">
@@ -12,15 +13,16 @@
 <style>
 *{box-sizing:border-box}
 :root{--blue:#113bca;--paper:#f8f6ee;--wear:0;--grain:none}
-body{margin:0;min-height:100vh;overflow-x:clip;background:var(--paper);color:#1a1916;font:14px "Helvetica Neue",Helvetica,Arial,sans-serif}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;background-image:var(--grain);opacity:calc(1 + var(--wear) * .85);transition:opacity .6s ease}
+html{background-color:var(--paper);background-image:var(--grain)}
+body{margin:0;min-height:100svh;overflow-x:clip;background:none;color:#1a1916;font:14px "Helvetica Neue",Helvetica,Arial,sans-serif}
+body::after{content:"";position:fixed;inset:-120px;pointer-events:none;z-index:9999;background-image:var(--grain);opacity:calc(var(--wear) * .85);transition:opacity .6s ease}
 ::selection{background:#cdd4ff}
 button,a{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;text-underline-offset:3px;cursor:pointer}
 button:hover,a:hover{color:var(--blue)}
 :focus-visible{outline:1px dashed var(--blue);outline-offset:5px}
 
 /* the list: every card drifts, drags, and wears the page */
-main{position:relative;display:flex;flex-direction:column;gap:23px;max-width:640px;min-height:calc(100svh - 66px);margin:auto;padding:60px 20px}
+main{position:relative;display:flex;flex-direction:column;gap:23px;max-width:640px;min-height:calc(100svh - 66px);margin:auto;padding:max(60px,calc(env(safe-area-inset-top) + 44px)) 20px 60px}
 main>*{position:relative;flex:none;width:100%;cursor:grab;user-select:none;touch-action:pinch-zoom}
 main>:active{cursor:grabbing}
 h1{display:flex;align-items:center;width:max-content;margin:0 0 25px;font:20px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:calc(-.03em + var(--wear) * .006em);text-shadow:0 0 calc(var(--wear) * 1.1px) rgba(17,59,202,calc(var(--wear) * .18))}
@@ -51,7 +53,7 @@ main .caption{order:-1}
 .seek input{opacity:0;cursor:ew-resize;touch-action:none}
 .time{font-variant-numeric:tabular-nums;min-width:28px}
 
-footer{display:flex;flex-wrap:wrap;gap:25px;max-width:1580px;margin:auto;padding:14px 4% 32px;color:var(--blue)}
+footer{display:flex;flex-wrap:wrap;gap:25px;max-width:1580px;margin:auto;padding:14px 4% max(32px,calc(env(safe-area-inset-bottom) + 16px));color:var(--blue)}
 footer button{text-decoration:underline}
 footer a{margin-left:auto}
 
@@ -68,10 +70,10 @@ dialog section{display:flex;flex-wrap:wrap;align-items:center;justify-content:sp
 dialog button{padding:6px;color:var(--blue)}
 
 @media(max-width:760px){
-  main{padding:52px 24px 72px}
+  main{padding:max(56px,calc(env(safe-area-inset-top) + 40px)) 24px 72px}
   main img{width:50px}
   main .caption{font-size:13px}
-  footer{gap:12px;padding:15px 6% 32px}
+  footer{gap:12px;padding:15px 6% max(32px,calc(env(safe-area-inset-bottom) + 16px))}
 }
 @media(prefers-reduced-motion:no-preference){
   main>:not(.held){transition:translate .45s linear,rotate .45s linear}
@@ -136,7 +138,10 @@ const STATE_KEY='griefpoint:state:v1'
 
 // subtle time-of-day paper warmth
 const hour=new Date().getHours()
-root.style.setProperty('--paper',hour>=21||hour<5?'#f3f0e5':hour<8||hour>=18?'#f6f3ea':'#f8f6ee')
+const paperTone=hour>=21||hour<5?'#f3f0e5':hour<8||hour>=18?'#f6f3ea':'#f8f6ee'
+root.style.setProperty('--paper',paperTone)
+const themeMeta=$('meta[name="theme-color"]')
+if(themeMeta)themeMeta.content=paperTone
 
 // fast paper grain via ImageData + object URL
 {
@@ -158,13 +163,14 @@ const cards=[...page.children].map((el,idx)=>({
   ox:0,oy:0,w:0,h:0,imgW:0,
   x:0,y:0,angle:0,bearing:0,speed:0,turn:0,spin:0
 }))
-const bounds={vw:0,pageLeft:0,pageHeight:0}
+const bounds={vw:0,pageLeft:0,pageHeight:0,topFloor:12}
 let last=performance.now(),elapsed=0,level=0,wear=0,driftTimer=0,saveTick=0
 
 function measure(){
   bounds.vw=root.clientWidth
   bounds.pageLeft=page.offsetLeft
   bounds.pageHeight=page.clientHeight
+  bounds.topFloor=Math.max(12,(parseFloat(getComputedStyle(page).paddingTop)||60)-32)
   for(const c of cards){
     c.ox=c.el.offsetLeft
     c.oy=c.el.offsetTop
@@ -181,11 +187,12 @@ function turn(c){
   c.spin=random(-.036,.036)
 }
 function clampCard(c,x,y){
-  // Keep each card on the page using cached layout geometry.
+  // Keep each card on the page and clear of the status bar / orb halo.
   const left=bounds.pageLeft+c.ox
   const pad=Math.ceil(Math.abs(Math.sin(c.angle*Math.PI/180))*c.w/2)
+  const minTop=bounds.topFloor+(c.idx===0?18:0)+pad
   c.x=clamp(x,5-left,bounds.vw-left-c.w-5)
-  c.y=clamp(y,pad-c.oy,bounds.pageHeight-c.oy-c.h-pad)
+  c.y=clamp(y,minTop-c.oy,bounds.pageHeight-c.oy-c.h-pad)
 }
 function renderCard(c){
   c.el.style.translate=c.x.toFixed(2)+'px '+c.y.toFixed(2)+'px'
