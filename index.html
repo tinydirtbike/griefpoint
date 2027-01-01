@@ -68,6 +68,12 @@ dialog .liner{margin-top:12px;text-align:center;color:var(--blue);opacity:.85}
 dialog section{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
 dialog button{padding:6px;color:var(--blue)}
 
+@media(max-width:760px),(hover:none){
+  body{
+    background-image:linear-gradient(to bottom,var(--paper) env(safe-area-inset-top),transparent calc(env(safe-area-inset-top) + 56px)),var(--grain);
+    background-repeat:no-repeat,repeat;
+  }
+}
 @media(max-width:760px){
   main{padding:max(56px,calc(env(safe-area-inset-top) + 40px)) 24px 72px}
   main img{width:50px}
